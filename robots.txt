@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://masterchefhsapf.github.io/MasterChef/sitemap.xml
