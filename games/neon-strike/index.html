@@ -145,14 +145,14 @@ input[type=range]{accent-color:#00e5ff;width:100%}
 .lv.lock{opacity:.3;cursor:not-allowed;transform:none}
 .secTitle{font-size:20px;font-weight:900;letter-spacing:.18em;margin-top:4px}
 /* armory */
-.arm{display:grid;grid-template-columns:240px 1fr;gap:16px;text-align:left;margin-top:12px}
+.arm{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;text-align:left;margin-top:12px}
 .glist{display:flex;flex-direction:column;gap:6px}
 .gi{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);cursor:pointer;font-size:14px}
 .gi:hover{border-color:var(--cyan)}
 .gi.sel{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.3)}
 .gi small{opacity:.65;font-size:11px}
 .gi .tagS{font-size:10px;letter-spacing:.12em;color:var(--cyan)}
-.gd{border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:16px 18px}
+.gd{min-width:0;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:16px 18px}
 .gd h4{font-size:22px;letter-spacing:.08em}
 .bar{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font-size:12px;margin:5px 0;opacity:.9}
 .bar div{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -290,7 +290,7 @@ input[type=range]{accent-color:#00e5ff;width:100%}
 <div class="overlay" id="chestOv">
   <div class="panel">
     <h2 id="chTitle">NEON CHEST</h2>
-    <div id="chestStage" style="height:330px;margin:4px -20px 6px"></div>
+    <div id="chestStage" style="position:relative;overflow:hidden;height:330px;margin:4px -20px 6px"></div>
     <div class="reveal" id="chReveal"><div class="rar" id="chRar"></div><div style="font-size:30px;font-weight:900;margin:6px 0" id="chName"></div><div class="note" id="chNote" style="font-size:14px;opacity:.8"></div></div>
     <div style="margin-top:18px"><button class="btn" id="chOpenBtn">OPEN</button><button class="btn ghost" id="chDone">DONE</button></div>
     <div class="note" id="chLeft"></div>
@@ -981,7 +981,7 @@ const PV={};
 (function(){
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); r.setClearColor(0x000000,0);
-  r.domElement.style.display='block'; r.domElement.style.cursor='grab'; r.domElement.style.touchAction='none';
+  r.domElement.style.cssText='display:block;position:absolute;left:0;top:0;width:100%;height:100%;'; r.domElement.style.cursor='grab'; r.domElement.style.touchAction='none';
   const sc=new THREE.Scene();
   sc.add(new THREE.HemisphereLight(0x99aaff,0x221133,0.95));
   const d=new THREE.DirectionalLight(0xffffff,0.9); d.position.set(2,3,4); sc.add(d);
@@ -1009,15 +1009,21 @@ function attachPreview(id){
   if(PV.r.domElement.parentNode!==c) c.appendChild(PV.r.domElement);
   const w=c.clientWidth|0, h=c.clientHeight|0;
   if(w<10||h<10) return false;
-  if(w!==PV.w||h!==PV.h){ PV.w=w; PV.h=h; PV.r.setSize(w,h); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
+  if(w!==PV.w||h!==PV.h){ PV.w=w; PV.h=h; PV.r.setSize(w,h,false); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
   return true;
+}
+function localBox(o){ // measure a model unrotated and unscaled, whatever its parents are doing
+  const par=o.parent; if(par) par.remove(o);
+  o.position.set(0,0,0); o.scale.setScalar(1); o.rotation.set(0,0,0); o.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(o);
+  if(par) par.add(o);
+  return bb;
 }
 function setPreviewGun(id){
   const w=gunStats(id);
   buildGun(w,PV.gunInner);
   // center model and fit it to the stage
-  PV.gunInner.position.set(0,0,0); PV.gunInner.scale.setScalar(1);
-  const bb=new THREE.Box3().setFromObject(PV.gunInner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
+  const bb=localBox(PV.gunInner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
   const k=1.55/Math.max(sz.z,0.6);
   PV.gunInner.scale.setScalar(k); PV.gunInner.position.set(-c.x*k,-c.y*k,-c.z*k);
   PV.plat.material.color.setHex(w.skin.glow!=null?w.skin.glow:w.color);
@@ -1094,7 +1100,7 @@ function chestReward(res){
   }else{
     const w=gunStats('rifle'); w.skin=SKINS[res.skin]; w.att={};
     buildGun(w,inner);
-    const bb=new THREE.Box3().setFromObject(inner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), k=1.1/Math.max(sz.z,0.5);
+    const bb=localBox(inner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), k=1.1/Math.max(sz.z,0.5);
     inner.scale.setScalar(k); inner.position.set(-c.x*k,-c.y*k,-c.z*k);
     rw.userData.skinMats=inner.userData.skinMats; rw.userData.skin=w.skin;
   }
@@ -2247,7 +2253,7 @@ function renderArmory(){
   }).join('');
   const g=GUNS[gunSel], own=P.owned[gunSel], skinK=(P.skin[gunSel])||'default';
   setPreviewGun(gunSel);
-  let h='<div id="gunPrev" style="height:250px;margin:-16px -18px 4px;border-radius:14px;position:sticky;top:-31px;z-index:3;background:radial-gradient(ellipse at center,#152a5c,#0c1028 72%);border-bottom:1px solid rgba(0,229,255,.2)"></div><div class="note" style="margin:-2px 0 6px">Drag to rotate</div><h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
+  let h='<div id="gunPrev" style="overflow:hidden;height:250px;margin:-16px -18px 4px;border-radius:14px;position:sticky;top:-31px;z-index:3;background:radial-gradient(ellipse at center,#152a5c,#0c1028 72%);border-bottom:1px solid rgba(0,229,255,.2)"></div><div class="note" style="margin:-2px 0 6px">Drag to rotate</div><h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
   h+='<div style="margin:12px 0">';
   if(!own) h+='<button class="btn small" data-act="buy" '+(P.credits<g.price?'disabled':'')+'>BUY · '+g.price.toLocaleString()+' ◆</button>'+(P.credits<g.price?'<div class="note">Need '+(g.price-P.credits).toLocaleString()+' more credits</div>':'');
   else h+='<button class="btn small" data-act="eq0" '+(P.loadout[0]===gunSel?'disabled':'')+'>EQUIP SLOT 1</button><button class="btn ghost small" data-act="eq1" '+(P.loadout[1]===gunSel?'disabled':'')+'>EQUIP SLOT 2</button>';
