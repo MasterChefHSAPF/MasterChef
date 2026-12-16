@@ -290,7 +290,7 @@ input[type=range]{accent-color:#00e5ff;width:100%}
 <div class="overlay" id="chestOv">
   <div class="panel">
     <h2 id="chTitle">NEON CHEST</h2>
-    <div class="chestBox" id="chBox"><div class="base"></div><div class="lid"></div><div class="lock"></div></div>
+    <div id="chestStage" style="height:330px;margin:4px -20px 6px"></div>
     <div class="reveal" id="chReveal"><div class="rar" id="chRar"></div><div style="font-size:30px;font-weight:900;margin:6px 0" id="chName"></div><div class="note" id="chNote" style="font-size:14px;opacity:.8"></div></div>
     <div style="margin-top:18px"><button class="btn" id="chOpenBtn">OPEN</button><button class="btn ghost" id="chDone">DONE</button></div>
     <div class="note" id="chLeft"></div>
@@ -881,17 +881,19 @@ const GMODEL={
   launcher:{L:0.52,H:0.18,W:0.18, BL:0.24,BR:0.078,NB:1,MH:0,   stock:0.2, hg:0,tube:true}
 };
 let skinMats=[];
-function addM(geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz; gun.add(m); return m;}
+let buildTgt=null;
+function addM(geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz; buildTgt.add(m); return m;}
 const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CYL=(r,l,s)=>new THREE.CylinderGeometry(r,r,l,s||12);
-function buildGun(w){
-  while(gun.children.length) gun.remove(gun.children[0]);
+function buildGun(w,tgt){
+  tgt=tgt||gun; buildTgt=tgt; const main=tgt===gun;
+  while(tgt.children.length){ const c=tgt.children[0]; tgt.remove(c); if(!main) c.traverse(o=>{if(o.geometry)o.geometry.dispose();}); }
   const sk=w.skin||SKINS.default;
   const gcol=sk.glow!=null?sk.glow:w.color;
   const dark=new THREE.MeshStandardMaterial({color:sk.body,roughness:sk.metal>0.8?0.45:0.8,metalness:sk.metal!=null?Math.min(sk.metal,0.7):0.25,envMapIntensity:0});
   const dark2=new THREE.MeshStandardMaterial({color:0x0b0d18,roughness:0.85,metalness:0.2});
   const glow=new THREE.MeshBasicMaterial({color:gcol});
   const red=new THREE.MeshBasicMaterial({color:0xff2020});
-  skinMats=sk.anim?[{m:glow,base:gcol},{m:dark,base:sk.body,body:true}]:[];
+  const sm=sk.anim?[{m:glow},{m:dark}]:[]; if(main) skinMats=sm; else tgt.userData.skinMats=sm; tgt.userData.skin=sk;
   const M=GMODEL[w.model], A=w.att, {L,H,W,BL,BR,NB,hg}=M;
   // receiver
   addM(BX(W,H,L),dark,0,0,0);
@@ -950,8 +952,9 @@ function buildGun(w){
   const uz=-L/2-Math.max(hg,0.1)*0.55;
   if(A.grip) addM(BX(0.035,0.11,0.04),dark,0,-H/2-0.05,uz);
   if(A.angled) addM(BX(0.035,0.05,0.09),dark,0,-H/2-0.03,uz,-0.5);
-  if(A.laser){ addM(BX(0.035,0.035,0.12),dark,W/2+0.025,-0.01,uz); addM(new THREE.SphereGeometry(0.012,8,6),red,W/2+0.025,-0.01,uz-0.065); laserFrom.position.set(W/2+0.025,-0.01,uz-0.07); gun.add(laserFrom); }
+  if(A.laser){ addM(BX(0.035,0.035,0.12),dark,W/2+0.025,-0.01,uz); addM(new THREE.SphereGeometry(0.012,8,6),red,W/2+0.025,-0.01,uz-0.065); if(main){ laserFrom.position.set(W/2+0.025,-0.01,uz-0.07); gun.add(laserFrom); } }
   const sightY=A.reddot?H/2+0.058:A.holo?H/2+0.054:H/2+0.045;
+  if(!main) return;
   adsY=-sightY*0.62;
   const rear=(L/2+(M.stock||0))*0.62;
   adsZ=-(rear+0.16); hipZ=-Math.max(0.46,rear+0.1);
@@ -962,12 +965,174 @@ function buildGun(w){
 }
 function animSkin(t){
   if(!skinMats.length||!WEAPONS.length) return;
-  const sk=WEAPONS[cur].skin;
-  const g=skinMats[0].m, b=skinMats[1].m;
+  animSkinMats(skinMats,WEAPONS[cur].skin,t);
+}
+function animSkinMats(mats,sk,t){
+  if(!mats||!mats.length||!sk) return;
+  const g=mats[0].m, b=mats[1].m;
   if(sk.anim==='rainbow'){ g.color.setHSL((t*0.15)%1,1,0.55); b.color.setHSL((t*0.15+0.5)%1,0.6,0.12); }
   else if(sk.anim==='lava'){ const k=0.5+0.5*Math.sin(t*5)*Math.sin(t*1.7); g.color.setRGB(1,0.25+k*0.45,k*0.1); b.color.setRGB(0.18+k*0.12,0.03,0); }
   else if(sk.anim==='void'){ const k=0.5+0.5*Math.sin(t*2.2); g.color.setRGB(0.35+0.4*k,0.15+0.15*k,0.6+0.4*k); }
   else if(sk.anim==='pulse'){ g.color.setHSL(0.72+0.08*Math.sin(t*1.5),1,0.55+0.1*Math.sin(t*3)); }
+}
+
+/* ================= 3D preview (armory gun + chests) ================= */
+const PV={};
+(function(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); r.setClearColor(0x000000,0);
+  r.domElement.style.display='block'; r.domElement.style.cursor='grab'; r.domElement.style.touchAction='none';
+  const sc=new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0x99aaff,0x221133,0.95));
+  const d=new THREE.DirectionalLight(0xffffff,0.9); d.position.set(2,3,4); sc.add(d);
+  const l1=new THREE.PointLight(0x00e5ff,1.2,10); l1.position.set(-2.5,1,2); sc.add(l1);
+  const l2=new THREE.PointLight(0xff2bd6,1.1,10); l2.position.set(2.5,-0.5,-2); sc.add(l2);
+  const cam=new THREE.PerspectiveCamera(32,2,0.05,50);
+  Object.assign(PV,{r,sc,cam,w:0,h:0,rotY:Math.PI/2,drag:false,lastX:0,idle:0});
+  // gun stage
+  const gunRoot=new THREE.Group(), gunSpin=new THREE.Group(), gunInner=new THREE.Group();
+  gunRoot.add(gunSpin); gunSpin.add(gunInner); sc.add(gunRoot);
+  const plat=new THREE.Mesh(new THREE.RingGeometry(0.55,0.62,64),new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.5,side:THREE.DoubleSide}));
+  plat.rotation.x=-Math.PI/2; plat.position.y=-0.36; plat.scale.setScalar(1.35); gunRoot.add(plat);
+  const plat2=new THREE.Mesh(new THREE.CircleGeometry(0.55,64),new THREE.MeshBasicMaterial({color:0x0a1030,transparent:true,opacity:0.6}));
+  plat2.rotation.x=-Math.PI/2; plat2.position.y=-0.361; plat2.scale.setScalar(1.35); gunRoot.add(plat2);
+  Object.assign(PV,{gunRoot,gunSpin,gunInner,plat});
+  // chest stage
+  const chestRoot=new THREE.Group(); sc.add(chestRoot); PV.chestRoot=chestRoot;
+  r.domElement.addEventListener('pointerdown',e=>{PV.drag=true; PV.lastX=e.clientX; r.domElement.style.cursor='grabbing'; try{r.domElement.setPointerCapture(e.pointerId);}catch(_){}});
+  r.domElement.addEventListener('pointermove',e=>{ if(!PV.drag) return; PV.rotY+=(e.clientX-PV.lastX)*0.012; PV.lastX=e.clientX; PV.idle=2.5; });
+  const up=()=>{PV.drag=false; r.domElement.style.cursor='grab';};
+  r.domElement.addEventListener('pointerup',up); r.domElement.addEventListener('pointercancel',up);
+})();
+function attachPreview(id){
+  const c=$(id); if(!c) return false;
+  if(PV.r.domElement.parentNode!==c) c.appendChild(PV.r.domElement);
+  const w=c.clientWidth|0, h=c.clientHeight|0;
+  if(w<10||h<10) return false;
+  if(w!==PV.w||h!==PV.h){ PV.w=w; PV.h=h; PV.r.setSize(w,h); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
+  return true;
+}
+function setPreviewGun(id){
+  const w=gunStats(id);
+  buildGun(w,PV.gunInner);
+  // center model and fit it to the stage
+  PV.gunInner.position.set(0,0,0); PV.gunInner.scale.setScalar(1);
+  const bb=new THREE.Box3().setFromObject(PV.gunInner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
+  const k=1.55/Math.max(sz.z,0.6);
+  PV.gunInner.scale.setScalar(k); PV.gunInner.position.set(-c.x*k,-c.y*k,-c.z*k);
+  PV.plat.material.color.setHex(w.skin.glow!=null?w.skin.glow:w.color);
+}
+function renderGunPreview(dt){
+  if(!attachPreview('gunPrev')) return;
+  PV.gunRoot.visible=true; PV.chestRoot.visible=false;
+  if(!PV.drag){ PV.idle-=dt; if(PV.idle<=0) PV.rotY+=dt*0.45; }
+  PV.gunSpin.rotation.y=PV.rotY; PV.gunSpin.rotation.z=Math.sin(time*0.8)*0.04;
+  PV.gunSpin.position.y=Math.sin(time*1.4)*0.025;
+  PV.cam.position.set(0,0.38,2.05); PV.cam.lookAt(0,-0.04,0);
+  animSkinMats(PV.gunInner.userData.skinMats,PV.gunInner.userData.skin,time);
+  PV.r.render(PV.sc,PV.cam);
+}
+/* ---- 3D chest ---- */
+const CH={state:'idle',t:0};
+function chestMat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.45,metalness:0.6},o||{}));}
+function buildChest(){
+  const root=PV.chestRoot;
+  while(root.children.length){ const c=root.children[0]; root.remove(c); c.traverse(o=>{if(o.geometry)o.geometry.dispose(); if(o.material&&o.material.dispose)o.material.dispose();}); }
+  const g=new THREE.Group(); root.add(g);
+  const body=chestMat(0x1b2160), dark=chestMat(0x0b0e26,{roughness:0.7}), trimC=0x00e5ff;
+  const trims=[];
+  const tm=()=>{const m=new THREE.MeshBasicMaterial({color:trimC}); trims.push(m); return m;};
+  const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m;};
+  const W=1.4,H=0.78,D=0.9;
+  // plinth + base
+  add(g,new THREE.BoxGeometry(W+0.12,0.08,D+0.12),dark,0,-H/2-0.04,0);
+  add(g,new THREE.BoxGeometry(W,H,D),body,0,0,0);
+  // wood-like panels on front/back (inset darker)
+  for(const z of [D/2+0.005,-D/2-0.005]) for(const x of [-0.38,0.38]) add(g,new THREE.BoxGeometry(0.56,0.52,0.01),dark,x,-0.02,z);
+  // metal bands
+  for(const x of [-0.62,0,0.62]){ add(g,new THREE.BoxGeometry(0.07,H+0.02,D+0.02),tm(),x,0,0); }
+  add(g,new THREE.BoxGeometry(W+0.02,0.05,D+0.02),tm(),0,H/2-0.03,0);
+  add(g,new THREE.BoxGeometry(W+0.02,0.05,D+0.02),tm(),0,-H/2+0.03,0);
+  // corner studs
+  for(const x of [-1,1]) for(const z of [-1,1]) for(const y of [-1,1]) add(g,new THREE.SphereGeometry(0.035,10,8),chestMat(0xffd27a,{metalness:1,roughness:0.3}),x*W/2,y*(H/2-0.04),z*D/2);
+  // lid on a hinge at the back top edge
+  const hinge=new THREE.Group(); hinge.position.set(0,H/2,-D/2); g.add(hinge);
+  const lidG=new THREE.Group(); lidG.position.set(0,0,D/2); hinge.add(lidG);
+  const lid=add(lidG,new THREE.CylinderGeometry(D/2,D/2,W,32,1,false,0,Math.PI),chestMat(0x1b2160,{side:THREE.DoubleSide}),0,0,0,0,0,Math.PI/2);
+  add(lidG,new THREE.BoxGeometry(W,0.04,D),new THREE.MeshBasicMaterial({color:0x070918}),0,0.02,0);
+  for(const x of [-0.62,0,0.62]){ const b=add(lidG,new THREE.CylinderGeometry(D/2+0.012,D/2+0.012,0.07,32,1,true,0,Math.PI),tm(),x,0,0); b.rotation.set(0,0,Math.PI/2); }
+  // lock plate + glowing emblem
+  const lock=add(g,new THREE.BoxGeometry(0.26,0.3,0.06),chestMat(0x2a2f70,{metalness:0.9,roughness:0.3}),0,H/2-0.12,D/2+0.03);
+  const gem=add(g,new THREE.OctahedronGeometry(0.075),tm(),0,H/2-0.1,D/2+0.08);
+  add(g,new THREE.BoxGeometry(0.03,0.07,0.02),new THREE.MeshBasicMaterial({color:0x000000}),0,H/2-0.2,D/2+0.065);
+  // inner glow, light, beam
+  const inner=add(g,new THREE.BoxGeometry(W-0.1,0.04,D-0.1),new THREE.MeshBasicMaterial({color:trimC,transparent:true,opacity:0}),0,H/2-0.03,0);
+  const light=new THREE.PointLight(trimC,0,6); light.position.set(0,H/2+0.3,0); g.add(light);
+  const beam=add(g,new THREE.CylinderGeometry(0.04,0.62,3.2,40,1,true),new THREE.MeshBasicMaterial({color:trimC,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,H/2+1.6,0);
+  // floor ring
+  const ring=add(root,new THREE.RingGeometry(1.05,1.15,64),new THREE.MeshBasicMaterial({color:trimC,transparent:true,opacity:0.5,side:THREE.DoubleSide}),0,-H/2-0.085,0,-Math.PI/2);
+  const reward=new THREE.Group(); root.add(reward);
+  Object.assign(CH,{g,hinge,trims,gem,inner,light,beam,ring,reward,parts:[],state:'idle',t:0,col:new THREE.Color(trimC)});
+}
+function setChestColor(c){ CH.col.set(c); CH.trims.forEach(m=>m.color.copy(CH.col)); CH.light.color.copy(CH.col); CH.beam.material.color.copy(CH.col); CH.inner.material.color.copy(CH.col); CH.ring.material.color.copy(CH.col); }
+function chestBurst(n,speed){
+  const geo=new THREE.BoxGeometry(0.04,0.04,0.04);
+  for(let i=0;i<n;i++){ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:Math.random()<0.25?0xffffff:CH.col.getHex()}));
+    m.position.set(rand(-0.4,0.4),0.45,rand(-0.3,0.3)); PV.chestRoot.add(m);
+    CH.parts.push({m,v:new THREE.Vector3(rand(-1,1),rand(1.5,3),rand(-1,1)).multiplyScalar(speed),life:rand(0.9,1.8)}); }
+}
+function chestReward(res){
+  const rw=CH.reward;
+  while(rw.children.length) rw.remove(rw.children[0]);
+  const inner=new THREE.Group(); rw.add(inner);
+  if(res.coins){
+    const gold=chestMat(0xffc531,{metalness:1,roughness:0.25,emissive:0x664400,emissiveIntensity:0.6});
+    for(let i=0;i<7;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.035,28),gold); c.position.set(Math.sin(i*1.3)*0.04,i*0.04,Math.cos(i*1.7)*0.04); inner.add(c); }
+    const big=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.04,32),gold); big.rotation.x=Math.PI/2; big.position.y=0.55; inner.add(big);
+    const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(0.09),new THREE.MeshBasicMaterial({color:0xffe27a})); diamond.position.set(0,0.55,0.03); inner.add(diamond);
+    rw.userData.skinMats=null;
+  }else{
+    const w=gunStats('rifle'); w.skin=SKINS[res.skin]; w.att={};
+    buildGun(w,inner);
+    const bb=new THREE.Box3().setFromObject(inner), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), k=1.1/Math.max(sz.z,0.5);
+    inner.scale.setScalar(k); inner.position.set(-c.x*k,-c.y*k,-c.z*k);
+    rw.userData.skinMats=inner.userData.skinMats; rw.userData.skin=w.skin;
+  }
+  rw.position.set(0,0,0); rw.scale.setScalar(0.01); rw.visible=true;
+}
+function renderChest(dt){
+  if(!attachPreview('chestStage')) return;
+  PV.gunRoot.visible=false; PV.chestRoot.visible=true;
+  if(!CH.g) buildChest();
+  CH.t+=dt; const t=CH.t, g=CH.g;
+  PV.cam.position.set(0,1.25,4.1); PV.cam.lookAt(0,0.5,0);
+  if(CH.state==='idle'){
+    g.rotation.set(0,Math.sin(time*0.6)*0.35,0); g.position.y=Math.sin(time*1.6)*0.04;
+    CH.gem.rotation.y+=dt*2; CH.light.intensity=0.4+0.2*Math.sin(time*3);
+  }else if(CH.state==='shake'){
+    const k=Math.min(1,t/1.3);
+    g.rotation.set(Math.sin(t*37)*0.03*k,Math.sin(time*0.6)*0.2+Math.sin(t*23)*0.06*k,Math.sin(t*41)*0.06*(0.4+k));
+    g.position.y=Math.abs(Math.sin(t*18))*0.06*k;
+    CH.hinge.rotation.x=-Math.abs(Math.sin(t*20))*0.08*k;
+    setChestColor(new THREE.Color().setHSL((t*1.6)%1,1,0.55));
+    CH.light.intensity=1+k*2; CH.inner.material.opacity=0.3*k;
+    CH.gem.rotation.y+=dt*12;
+  }else if(CH.state==='open'){
+    const k=Math.min(1,t/0.45), e=1-Math.pow(1-k,3);
+    g.rotation.set(0,lerp(g.rotation.y,0,dt*4),0); g.position.y=lerp(g.position.y,0,dt*6);
+    CH.hinge.rotation.x=-1.95*e;
+    CH.light.intensity=2+Math.sin(time*6)*0.3; CH.inner.material.opacity=0.9;
+    CH.beam.material.opacity=Math.min(0.22,t*0.5)*(0.85+0.15*Math.sin(time*5));
+    CH.beam.rotation.y+=dt*0.8;
+    const rk=Math.min(1,Math.max(0,(t-0.25)/0.9)), re=1-Math.pow(1-rk,3);
+    CH.reward.scale.setScalar(Math.max(0.01,re)); CH.reward.position.y=0.2+re*0.72+Math.sin(time*2)*0.04*re;
+    CH.reward.rotation.y+=dt*1.2;
+    animSkinMats(CH.reward.userData.skinMats,CH.reward.userData.skin,time);
+    if(CH.legend&&Math.random()<dt*25) chestBurst(1,0.6);
+  }
+  for(let i=CH.parts.length-1;i>=0;i--){ const p=CH.parts[i]; p.life-=dt; p.v.y-=4.5*dt; p.m.position.addScaledVector(p.v,dt); p.m.rotation.x+=dt*5; p.m.scale.setScalar(Math.max(0.05,p.life));
+    if(p.life<=0){ PV.chestRoot.remove(p.m); p.m.material.dispose(); CH.parts.splice(i,1);} }
+  PV.r.render(PV.sc,PV.cam);
 }
 
 /* ================= state ================= */
@@ -2081,7 +2246,8 @@ function renderArmory(){
     return '<div class="gi'+(id===gunSel?' sel':'')+'" data-g="'+id+'"><div><div>'+g.name+'</div><small>'+g.cls+'</small></div><div>'+(eq>=0?'<span class="tagS">SLOT '+(eq+1)+'</span>':own?'<small>Owned</small>':'<span class="cr" style="font-size:13px">'+g.price.toLocaleString()+' ◆</span>')+'</div></div>';
   }).join('');
   const g=GUNS[gunSel], own=P.owned[gunSel], skinK=(P.skin[gunSel])||'default';
-  let h='<h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
+  setPreviewGun(gunSel);
+  let h='<div id="gunPrev" style="height:250px;margin:-16px -18px 4px;border-radius:14px;position:sticky;top:-31px;z-index:3;background:radial-gradient(ellipse at center,#152a5c,#0c1028 72%);border-bottom:1px solid rgba(0,229,255,.2)"></div><div class="note" style="margin:-2px 0 6px">Drag to rotate</div><h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
   h+='<div style="margin:12px 0">';
   if(!own) h+='<button class="btn small" data-act="buy" '+(P.credits<g.price?'disabled':'')+'>BUY · '+g.price.toLocaleString()+' ◆</button>'+(P.credits<g.price?'<div class="note">Need '+(g.price-P.credits).toLocaleString()+' more credits</div>':'');
   else h+='<button class="btn small" data-act="eq0" '+(P.loadout[0]===gunSel?'disabled':'')+'>EQUIP SLOT 1</button><button class="btn ghost small" data-act="eq1" '+(P.loadout[1]===gunSel?'disabled':'')+'>EQUIP SLOT 2</button>';
@@ -2108,7 +2274,7 @@ function renderArmory(){
   }
   $('gunDetail').innerHTML=h;
 }
-$('gunList').addEventListener('click',e=>{const t=e.target.closest('.gi'); if(!t) return; gunSel=t.dataset.g; renderArmory();});
+$('gunList').addEventListener('click',e=>{const t=e.target.closest('.gi'); if(!t) return; gunSel=t.dataset.g; PV.rotY=Math.PI/2; PV.idle=0; renderArmory();});
 $('armory').addEventListener('click',e=>{
   if(e.target.id==='armChest'){ openChest('armory'); return; }
   if(e.target.id==='armBuyChest'&&P.credits>=750){ P.credits-=750; P.chests=(P.chests||0)+1; saveProfile(); SFX.buy(); openChest('armory'); return; }
@@ -2144,16 +2310,18 @@ function rollChest(){
 }
 function openChest(from){
   chestFrom=from; hideAll(); show('chestOv',true);
-  $('chBox').className='chestBox'; $('chReveal').className='reveal'; $('chBox').style.setProperty('--cc','#00e5ff');
+  buildChest(); $('chReveal').className='reveal';
   $('chOpenBtn').style.display=P.chests>0?'':'none'; $('chLeft').textContent='Chests: '+(P.chests||0);
   $('chTitle').textContent='NEON CHEST';
 }
 $('chOpenBtn').onclick=()=>{
   if(chestBusy||!(P.chests>0)) return;
   initAudio(); chestBusy=true; P.chests--; const res=rollChest();
-  const box=$('chBox'); box.className='chestBox shake'; $('chReveal').className='reveal';
+  if(CH.state==='open') buildChest();
+  CH.state='shake'; CH.t=0; CH.legend=false; $('chReveal').className='reveal';
   $('chOpenBtn').style.display='none';
   let n=0; const ti=setInterval(()=>{tone(300+n*60,0.05,'square',0.03); n++;},110);
+  $('chRar').textContent=''; $('chName').textContent=''; $('chNote').textContent='';
   setTimeout(()=>{
     clearInterval(ti); chestBusy=false;
     let col='#ffd400', rarT='', name='', note='';
@@ -2162,7 +2330,8 @@ $('chOpenBtn').onclick=()=>{
       if(P.skins[res.skin]){ P.credits+=R.dup; note='Duplicate, converted to +'+R.dup+' ◆'; }
       else{ P.skins[res.skin]=true; note='New skin! Equip it on any gun in the Armory → Skins'; } }
     saveProfile();
-    box.className='chestBox open'; box.style.setProperty('--cc',col);
+    setChestColor(col); chestReward(res); CH.state='open'; CH.t=0; CH.legend=res.rar==='legendary';
+    chestBurst(res.rar==='legendary'?90:res.rar==='epic'?60:40,1);
     $('chRar').textContent=rarT; $('chRar').style.color=col; $('chName').textContent=name; $('chName').style.color=col; $('chNote').textContent=note;
     $('chReveal').className='reveal on';
     $('chOpenBtn').style.display=P.chests>0?'':'none'; $('chOpenBtn').textContent='OPEN ANOTHER'; $('chLeft').textContent='Chests left: '+P.chests;
@@ -2251,6 +2420,8 @@ function loop(now){
     camera.lookAt(0,1,0);
   }
   if(state!=='menu') updateFx(dt);
+  if($('armory').classList.contains('on')) renderGunPreview(dt);
+  else if($('chestOv').classList.contains('on')) renderChest(dt);
   updateHUD();
   renderer.render(scene,camera);
 }
