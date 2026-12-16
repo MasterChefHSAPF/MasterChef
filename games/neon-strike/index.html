@@ -82,6 +82,15 @@ canvas{display:block}
 .overlay.on{display:flex}
 .panel{background:var(--panel);border:1px solid rgba(0,229,255,.35);border-radius:22px;padding:30px 38px;width:min(660px,96vw);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 0 60px rgba(0,229,255,.15)}
 .panel.wide{width:min(900px,96vw)}
+.panel{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(0,229,255,.45) transparent}
+.panel::-webkit-scrollbar{width:8px;height:0}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel::-webkit-scrollbar-thumb{background:rgba(0,229,255,.35);border-radius:8px}
+.panel::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,.6)}
+#armory{padding:0}
+#armory .panel{width:100vw;max-width:none;height:100vh;max-height:none;border-radius:0;border:none;padding:26px clamp(16px,4vw,60px) 30px}
+#armory .arm{grid-template-columns:minmax(200px,280px) minmax(0,1fr);max-width:1400px;margin:14px auto 0}
+#armory h2{margin-bottom:6px}
 h1{font-size:56px;font-weight:900;letter-spacing:.12em;line-height:1;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(0,229,255,.35))}
 h2{font-size:32px;font-weight:900;letter-spacing:.14em;margin-bottom:12px}
 h3{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);text-align:left;margin:20px 0 10px;opacity:.9}
@@ -152,7 +161,7 @@ input[type=range]{accent-color:#00e5ff;width:100%}
 .gi.sel{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.3)}
 .gi small{opacity:.65;font-size:11px}
 .gi .tagS{font-size:10px;letter-spacing:.12em;color:var(--cyan)}
-.gd{min-width:0;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:16px 18px}
+.gd{min-width:0;overflow:clip;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:16px 18px}
 .gd h4{font-size:22px;letter-spacing:.08em}
 .bar{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font-size:12px;margin:5px 0;opacity:.9}
 .bar div{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -2253,7 +2262,7 @@ function renderArmory(){
   }).join('');
   const g=GUNS[gunSel], own=P.owned[gunSel], skinK=(P.skin[gunSel])||'default';
   setPreviewGun(gunSel);
-  let h='<div id="gunPrev" style="overflow:hidden;height:250px;margin:-16px -18px 4px;border-radius:14px;position:sticky;top:-31px;z-index:3;background:radial-gradient(ellipse at center,#152a5c,#0c1028 72%);border-bottom:1px solid rgba(0,229,255,.2)"></div><div class="note" style="margin:-2px 0 6px">Drag to rotate</div><h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
+  let h='<div id="gunPrev" style="overflow:hidden;height:clamp(250px,40vh,440px);margin:-16px -18px 4px;border-radius:14px;position:sticky;top:-27px;z-index:3;background:radial-gradient(ellipse at center,#152a5c,#0c1028 72%);border-bottom:1px solid rgba(0,229,255,.2)"></div><div class="note" style="margin:-2px 0 6px">Drag to rotate</div><h4 style="color:'+hex(g.color)+'">'+g.name+'</h4><div class="note" style="margin:4px 0 10px;text-align:left">'+g.cls+' · '+g.desc+'</div>'+statBars(gunSel);
   h+='<div style="margin:12px 0">';
   if(!own) h+='<button class="btn small" data-act="buy" '+(P.credits<g.price?'disabled':'')+'>BUY · '+g.price.toLocaleString()+' ◆</button>'+(P.credits<g.price?'<div class="note">Need '+(g.price-P.credits).toLocaleString()+' more credits</div>':'');
   else h+='<button class="btn small" data-act="eq0" '+(P.loadout[0]===gunSel?'disabled':'')+'>EQUIP SLOT 1</button><button class="btn ghost small" data-act="eq1" '+(P.loadout[1]===gunSel?'disabled':'')+'>EQUIP SLOT 2</button>';
