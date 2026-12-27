@@ -39,14 +39,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </head>
 <body>
 <style>
-.bar{background:var(--sea2);color:#efe4cc}
+.bar{padding-right:112px;background:var(--sea2);color:#efe4cc}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 .bar h1{font-size:30px;letter-spacing:.5px}
 .brand{display:flex;align-items:center;gap:14px}.back{color:#cfe0df;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid rgba(239,228,204,.3)}.back:hover{background:rgba(255,255,255,.08)}
 @media(max-width:480px){.bar h1{font-size:24px}.bar .row button{padding:0 10px}}
 .bar .row button{min-height:40px;border-color:rgba(239,228,204,.5);font-size:14px}
 </style>
-<header class="bar"><div class="wrap"><div class="brand"><a class="back" href="../../" title="Back to all games">&larr; All games</a><h1>Sea Battle</h1></div><div class="row"><button id="mute" type="button">Sound on</button><button id="quit" type="button" hidden>Quit</button></div></div></header>
+<header class="bar"><div class="wrap"><div class="brand"><h1>Sea Battle</h1></div><div class="row"><button id="mute" type="button">Sound on</button><button id="quit" type="button" hidden>Quit</button></div></div></header>
 
 <style>
 main{padding:24px 0 48px}
@@ -339,5 +339,6 @@ window.addEventListener('beforeunload',netClose);
 home();
 }
 </script>
+<script src="../../assets/all-games.js" data-show=".bar"></script>
 </body>
 </html>

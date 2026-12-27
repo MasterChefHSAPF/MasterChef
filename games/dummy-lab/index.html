@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #hud{position:absolute;top:12px;left:14px;color:var(--ink);pointer-events:none}
 #score{font-weight:900;font-size:44px;line-height:.9;font-variant-numeric:tabular-nums}
 #mix{font-weight:700;font-size:18px;min-height:22px}
-#top{position:absolute;top:12px;right:12px;left:12px;display:flex;justify-content:flex-end;gap:6px;pointer-events:none}#top button{pointer-events:auto}
+#top{position:absolute;top:12px;right:132px;left:12px;display:flex;justify-content:flex-end;gap:6px;pointer-events:none}#top button{pointer-events:auto}
 #top button{background:var(--ink);min-height:42px;padding:0 14px;border-radius:6px;font-weight:700;font-size:17px;white-space:nowrap}
 #top button:hover{background:var(--ink2)}
 #top button.on{background:var(--hot);color:var(--ink)}
@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .exits a{background:var(--hot);color:var(--ink)}
 .exits a:hover{background:#ff7440}.exits button:hover{background:var(--line)}
 #play:hover{background:#ff7440}
-@media(max-width:620px){#score{font-size:32px}#mix{font-size:15px}#top{gap:4px;left:8px;right:8px;justify-content:space-between}#top button{padding:0 7px;font-size:15px;min-height:42px}#tools button{flex-basis:72px;height:74px;font-size:14px}#tools canvas{width:40px;height:40px}#hud{top:60px}#found{top:112px}}
+@media(max-width:620px){#score{font-size:32px}#mix{font-size:15px}#top{gap:4px;top:56px;left:8px;right:8px;justify-content:space-between}#top button{padding:0 7px;font-size:15px;min-height:42px}#tools button{flex-basis:72px;height:74px;font-size:14px}#tools canvas{width:40px;height:40px}#hud{top:104px}#found{top:156px}}
 @media(max-height:480px){#tools button{height:58px;flex-basis:78px}#tools canvas{width:30px;height:30px}#tabs button{min-height:30px}}
 </style>
 </head>
@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   <div id="hint"></div>
   <div class="panel" id="pExit" hidden>
     <h2>Leave the lab?</h2>
-    <div class="exits"><a href="../../">Back to all games</a><button id="xMenu">Exit to start screen</button><button id="xStay">Keep playing</button></div>
+    <div class="exits"><button id="xMenu">Exit to start screen</button><button id="xStay">Keep playing</button></div>
   </div>
   <div class="panel" id="pLab" hidden>
     <h2>Lab setup</h2>
@@ -100,7 +100,6 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
     <h1>Dummy<br>Lab</h1>
     <p>He signed a waiver. Blend him, haunt him, feed him to a floor shark, then mix tools to find 24 secret reactions.</p>
     <button id="play">Start testing</button>
-    <a id="home" href="../../">Back to all games</a>
   </div>
 </div>
 <div id="dock" hidden><div id="tabs"></div><div id="tools"></div></div>
@@ -740,5 +739,6 @@ addEventListener('resize',resize);
 document.fonts&&document.fonts.ready.then(()=>room());
 resize();makeDummy(W*.72,F-2);requestAnimationFrame(frame);
 </script>
+<script src="../../assets/all-games.js" data-show="body"></script>
 </body>
 </html>

@@ -35,7 +35,6 @@ h1{font-size:92px;line-height:.92;letter-spacing:-.03em;margin-left:-4px}
 #pgMain{justify-content:center}#pgMain .lede{margin:8px 0 18px}#pgMain .btn{min-height:60px;font-size:22px;text-align:left}#pgMain .go{min-height:78px;font-size:34px}#pgMain .lite{font-size:16px;padding:0 14px;white-space:nowrap;text-align:center;flex:1 1 auto}
 label{font-weight:700;font-size:15px;display:grid;gap:5px}
 input[type=text]{height:54px;border:0;border-radius:12px;background:var(--white);padding:0 16px;font-size:19px;font-weight:600;width:100%;min-width:0;user-select:text;-webkit-user-select:text}#code{font-family:var(--disp);letter-spacing:.06em}
-.home{font-weight:700;color:inherit;text-underline-offset:4px;text-decoration-thickness:2px;width:max-content;padding:6px 0}.home:focus-visible{outline:3px solid #1d5fa8;outline-offset:3px}
 .row{display:flex;gap:8px}.row>*{flex:1}.row .fix{flex:none}.or{font-weight:700;margin-top:10px}
 #status{min-height:22px;font-weight:700;color:#8f1505}
 #hats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#hats button{padding:4px 4px 9px;border-radius:14px;background:rgba(255,253,246,.45);font-weight:700}#hats button.on{background:var(--white);box-shadow:0 0 0 4px var(--ink)}#hats img{width:88%;margin:auto;display:block}#hats small{font-size:14px;display:block;line-height:1.1}#hats button:disabled{cursor:default}#hats button:disabled img{filter:brightness(0);opacity:.28}
@@ -89,7 +88,7 @@ summary{font-weight:700;cursor:pointer;padding:4px 0;list-style:none;width:max-c
 <canvas id="cv"></canvas>
 <main id="menu" class="sheet">
   <div class="page" id="pgMain"><h1>Sit<br> Still</h1><p class="lede">Turn into a toaster. Hide in plain sight. Don't move.</p>
-    <button class="btn go" id="solo">Play</button><button class="btn" id="friends">Play with friends</button><div class="row"><button class="btn lite" id="locker">Hats</button><button class="btn lite" id="how">How to play</button></div><a class="home" href="../../">Back to all games</a></div>
+    <button class="btn go" id="solo">Play</button><button class="btn" id="friends">Play with friends</button><div class="row"><button class="btn lite" id="locker">Hats</button><button class="btn lite" id="how">How to play</button></div></div>
   <div class="page" id="pgFriends" hidden><h2>Play with friends</h2><label>Your name<input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Player"></label>
     <button class="btn go" id="make">Make a room</button><p class="or">Got a code?</p><div class="row"><input id="code" type="text" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="Room code" placeholder="000000"><button class="btn fix" id="join">Join</button></div>
     <p id="status" role="status"></p><button class="btn lite" data-back style="margin-top:auto">Back</button></div>
@@ -809,5 +808,6 @@ $('nameHint'); loadWorld('house',7); renderHats(); requestAnimationFrame(frame);
 window.__ss={get G(){return G},get W(){return W},get LB(){return LB},get H(){return H},me,step,renderer,scene,camera,look,key,PROPS,MAPS,loadWorld,act,ability,disguise,NET};
 
 })();</script>
+<script src="../../assets/all-games.js" data-show="#menu,#lobby"></script>
 </body>
 </html>
