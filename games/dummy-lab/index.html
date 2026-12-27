@@ -58,9 +58,14 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #menu h1{font-weight:900;font-size:clamp(68px,13vw,168px);line-height:.8;letter-spacing:-.02em}
 #menu p{font-size:clamp(19px,2.2vw,25px);max-width:23em;margin:22px 0 26px}
 #play{background:var(--hot);color:var(--ink);font-weight:900;font-size:28px;padding:14px 38px;border-radius:8px}
-#home{margin-top:18px;color:var(--ink);font-weight:700;font-size:19px;padding:6px 0}
+#home{margin-top:12px;background:var(--ink);color:var(--paper);font-weight:700;font-size:20px;padding:12px 24px;border-radius:8px;text-decoration:none}
+#home:hover{background:var(--ink2)}
+.exits{display:flex;flex-direction:column;gap:8px}
+.exits a,.exits button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:6px;background:var(--ink2);color:var(--paper);font-weight:700;font-size:19px;text-decoration:none}
+.exits a{background:var(--hot);color:var(--ink)}
+.exits a:hover{background:#ff7440}.exits button:hover{background:var(--line)}
 #play:hover{background:#ff7440}
-@media(max-width:620px){#score{font-size:32px}#mix{font-size:15px}#top{gap:4px;left:8px;right:8px;justify-content:space-between}#top button{padding:0 8px;font-size:14px;min-height:40px}#tools button{flex-basis:72px;height:74px;font-size:14px}#tools canvas{width:40px;height:40px}#hud{top:60px}#found{top:112px}}
+@media(max-width:620px){#score{font-size:32px}#mix{font-size:15px}#top{gap:4px;left:8px;right:8px;justify-content:space-between}#top button{padding:0 7px;font-size:15px;min-height:42px}#tools button{flex-basis:72px;height:74px;font-size:14px}#tools canvas{width:40px;height:40px}#hud{top:60px}#found{top:112px}}
 @media(max-height:480px){#tools button{height:58px;flex-basis:78px}#tools canvas{width:30px;height:30px}#tabs button{min-height:30px}}
 </style>
 </head>
@@ -73,9 +78,14 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
     <button id="bLab">Lab setup</button>
     <button id="bLog">Reactions</button>
     <button id="bReset" title="Clear the room (R)">Clean up</button>
+    <button id="bExit" title="Exit (Esc)">Exit</button>
   </div>
   <div id="found" role="status"></div>
   <div id="hint"></div>
+  <div class="panel" id="pExit" hidden>
+    <h2>Leave the lab?</h2>
+    <div class="exits"><a href="../../">Back to all games</a><button id="xMenu">Exit to start screen</button><button id="xStay">Keep playing</button></div>
+  </div>
   <div class="panel" id="pLab" hidden>
     <h2>Lab setup</h2>
     <h3>Dummy</h3><div class="opts" id="oMat"></div>
@@ -90,7 +100,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
     <h1>Dummy<br>Lab</h1>
     <p>He signed a waiver. Blend him, haunt him, feed him to a floor shark, then mix tools to find 24 secret reactions.</p>
     <button id="play">Start testing</button>
-    <a id="home" href="../../">More games</a>
+    <a id="home" href="../../">Back to all games</a>
   </div>
 </div>
 <div id="dock" hidden><div id="tabs"></div><div id="tools"></div></div>
@@ -678,7 +688,7 @@ function tick(dt){
 
 /* ---------- input + interface ---------- */
 function pos(e){const b=cv.getBoundingClientRect();ptr.x=(e.clientX-b.left)/SC;ptr.y=(e.clientY-b.top)/SC;ptr.in=true}
-cv.addEventListener('pointerdown',e=>{if(!playing)return;audio();if(ptr.down)return;ptr.id=e.pointerId;pos(e);ptr.lx=ptr.x;ptr.ly=ptr.y;ptr.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}$('pLab').hidden=$('pLog').hidden=true;$('hint').textContent='';tool.down&&tool.down(ptr.x,ptr.y)});
+cv.addEventListener('pointerdown',e=>{if(!playing)return;audio();if(ptr.down)return;ptr.id=e.pointerId;pos(e);ptr.lx=ptr.x;ptr.ly=ptr.y;ptr.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}$('pLab').hidden=$('pLog').hidden=$('pExit').hidden=true;$('hint').textContent='';tool.down&&tool.down(ptr.x,ptr.y)});
 cv.addEventListener('pointermove',e=>{if(!playing||(ptr.down&&e.pointerId!==ptr.id))return;pos(e)});
 const up=e=>{if(e.pointerId===ptr.id){ptr.down=false;drag=null}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.in=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -717,12 +727,15 @@ opts('oGrav','grav',[['normal','Normal'],['moon','Moon'],['zero','None'],['flipp
 opts('oFloor','floor',[['concrete','Concrete'],['bouncy','Trampoline'],['ice','Ice'],['lava','Lava']],()=>room());
 opts('oStand','stand',[[true,'Yes'],[false,'Stay limp']]);
 opts('oSnd','snd',[[true,'On'],[false,'Off']]);
+$('bExit').onclick=()=>{$('pLab').hidden=$('pLog').hidden=true;$('pExit').hidden=!$('pExit').hidden};
+$('xStay').onclick=()=>{$('pExit').hidden=true};
+$('xMenu').onclick=()=>{playing=false;setSlow(false);ptr.down=false;foundT=0;$('found').classList.remove('show');$('hint').textContent='';$('pExit').hidden=true;$('hud').hidden=$('top').hidden=$('dock').hidden=true;$('menu').hidden=false;resize();reset();dummies=[];makeDummy(W*.72,F-2);demoT=1};
 const setSlow=v=>{slow=v;$('bSlow').classList.toggle('on',v)};
 $('bSlow').onclick=()=>setSlow(!slow);$('bReset').onclick=reset;
-$('bLab').onclick=()=>{$('pLog').hidden=true;$('pLab').hidden=!$('pLab').hidden};
-$('bLog').onclick=()=>{$('pLab').hidden=true;$('pLog').hidden=!$('pLog').hidden};
-$('play').onclick=()=>{audio();playing=true;$('menu').hidden=true;$('hud').hidden=$('top').hidden=$('dock').hidden=false;use(TOOLS[0]);logUI();resize();reset()};
-addEventListener('keydown',e=>{if(!playing||e.repeat)return;if(e.code==='Space'){e.preventDefault();document.activeElement&&document.activeElement.blur();setSlow(!slow)}else if(e.key==='r'||e.key==='R')reset();else if(e.key==='Escape')$('pLab').hidden=$('pLog').hidden=true;else if(e.key>='1'&&e.key<='7'){cat=TABS[+e.key-1];use(lastIn[cat]||TOOLS.find(t=>t.cat===cat))}});
+$('bLab').onclick=()=>{$('pExit').hidden=true;$('pLog').hidden=true;$('pLab').hidden=!$('pLab').hidden};
+$('bLog').onclick=()=>{$('pExit').hidden=true;$('pLab').hidden=true;$('pLog').hidden=!$('pLog').hidden};
+$('play').onclick=()=>{audio();playing=true;score=shown=0;mixes={};$('menu').hidden=true;$('hud').hidden=$('top').hidden=$('dock').hidden=false;use(TOOLS[0]);logUI();resize();reset()};
+addEventListener('keydown',e=>{if(!playing||e.repeat)return;if(e.code==='Space'){e.preventDefault();document.activeElement&&document.activeElement.blur();setSlow(!slow)}else if(e.key==='r'||e.key==='R')reset();else if(e.key==='Escape'){const open=!$('pLab').hidden||!$('pLog').hidden||!$('pExit').hidden;$('pLab').hidden=$('pLog').hidden=true;$('pExit').hidden=open}else if(e.key>='1'&&e.key<='7'){cat=TABS[+e.key-1];use(lastIn[cat]||TOOLS.find(t=>t.cat===cat))}});
 addEventListener('resize',resize);
 document.fonts&&document.fonts.ready.then(()=>room());
 resize();makeDummy(W*.72,F-2);requestAnimationFrame(frame);
