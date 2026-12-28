@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen Arcade · Free Browser Games: GT3 Racing, Jet Dogfights, Police Chases, Rally, Neon FPS, Air Hockey, Sea Battle & Deep-Sea Horror</title>
-<meta name="description" content="Play free 3D games right in your browser, no download. Race GT3 cars in a full championship on twenty real-world circuits, dogfight in twenty jets and warplanes, outrun the police in a night city chase, slide a rally car through snow and Istanbul, survive a deep-sea sonar horror, fight through a neon FPS career with boss fights, play neon air hockey against an Impossible AI, wreck a ragdoll crash dummy in Dummy Lab, play prop hunt with friends in Sit Still, or battle a friend online in Sea Battle.">
-<meta name="keywords" content="free browser games, prop hunt game, hide and seek game online, 3D racing game, jet fighter game, plane game, police chase game, ragdoll game, GT3 racing game, rally game online, horror game browser, air hockey online, battleship online, free fps game, browser shooter, bodycam game, tactical shooter, 2 player games, online multiplayer, play online no download">
+<meta name="description" content="Play free 3D games right in your browser, no download. Race GT3 cars in a full championship on twenty real-world circuits, dogfight in twenty jets and warplanes, outrun the police in a night city chase, snowboard ahead of an avalanche, slide a rally car through snow and Istanbul, survive a deep-sea sonar horror, fight through a neon FPS career with boss fights, play neon air hockey against an Impossible AI, wreck a ragdoll crash dummy in Dummy Lab, play prop hunt with friends in Sit Still, or battle a friend online in Sea Battle.">
+<meta name="keywords" content="free browser games, prop hunt game, hide and seek game online, 3D racing game, jet fighter game, plane game, police chase game, snowboarding game, ragdoll game, GT3 racing game, rally game online, horror game browser, air hockey online, battleship online, free fps game, browser shooter, bodycam game, tactical shooter, 2 player games, online multiplayer, play online no download">
 <meta name="theme-color" content="#0b0d14">
 <meta name="google-site-verification" content="ZuaovQiBXsRs8W768w6NDED0HbxND0EaFCUK23cTciA" />
 <link rel="canonical" href="https://masterchefhsapf.github.io/MasterChef/">
@@ -29,7 +29,8 @@
 {"@type":"ListItem","position":8,"item":{"@type":"VideoGame","name":"Heatline","url":"https://masterchefhsapf.github.io/MasterChef/games/heatline/","genre":"Racing","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","description":"3D police chase game. Grab cash, outrun the cops through a night city, and upgrade and customize five cars.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}},
 {"@type":"ListItem","position":9,"item":{"@type":"VideoGame","name":"Dummy Lab","url":"https://masterchefhsapf.github.io/MasterChef/games/dummy-lab/","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","description":"Ragdoll destruction sandbox with 43 weird tools, six kinds of dummy and 24 secret reactions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}},
 {"@type":"ListItem","position":10,"item":{"@type":"VideoGame","name":"Vaporline","url":"https://masterchefhsapf.github.io/MasterChef/games/vaporline/","genre":"Shooter","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","description":"3D jet dogfighting with 20 planes, lock-on missiles, flares, four maps and five battle modes.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}},
-{"@type":"ListItem","position":11,"item":{"@type":"VideoGame","name":"Sit Still","url":"https://masterchefhsapf.github.io/MasterChef/games/sit-still/","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"MultiPlayer","description":"Online prop hunt. Disguise yourself as furniture and hide from hunters, with friends or bots, across three maps.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}
+{"@type":"ListItem","position":11,"item":{"@type":"VideoGame","name":"Sit Still","url":"https://masterchefhsapf.github.io/MasterChef/games/sit-still/","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"MultiPlayer","description":"Online prop hunt. Disguise yourself as furniture and hide from hunters, with friends or bots, across three maps.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}},
+{"@type":"ListItem","position":12,"item":{"@type":"VideoGame","name":"Cold Smoke","url":"https://masterchefhsapf.github.io/MasterChef/games/cold-smoke/","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","description":"3D snowboarding game. Land tricks to outrun the avalanche behind you across eight runs and an endless mode.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}
 ]}
 </script>
 <style>
@@ -190,6 +191,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <script>
 const GAMES=[
+ {id:"cold-smoke",title:"Cold Smoke",genre:"Arcade",c:"var(--arcade)",isNew:true,
+  blurb:"3D snowboarding with an avalanche right behind you. Land flips, spins, grabs and rail grinds to fill your flare, then burn it to stay ahead. Go too slow and you get buried.",
+  hero:"There is an avalanche behind you, and it is faster than you are unless you land your tricks. Eight runs, five boards, one endless mode.",
+  tags:["Snowboarding","8 runs","Trick combos","Endless mode"],keys:"W A S D \u00b7 Space \u00b7 Shift"},
  {id:"sit-still",title:"Sit Still",genre:"Arcade",c:"var(--arcade)",isNew:true,
   blurb:"Prop hunt in your browser. Turn into a toaster, a chair or a rubber duck and hide in plain sight while hunters search the room. Play with friends using a room code, or against bots.",
   hero:"Become the furniture, find a spot, and don\u2019t move. Hide, hunt or do both at once, online with friends or against bots.",
@@ -240,7 +245,7 @@ const playIcon='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a
 
 // hero carousel: five games. The new one leads, then this visitor's most played, then the FEATURED order
 const hero=document.getElementById('hero');
-const LEAD='sit-still',FEATURED=['gt3','neon-strike','heatline','vaporline'],HERO_COUNT=5;
+const LEAD='cold-smoke',FEATURED=['gt3','neon-strike','heatline','vaporline'],HERO_COUNT=5;
 let plays={};try{plays=JSON.parse(localStorage.getItem('lumen_plays'))||{}}catch(e){}
 const rank=g=>{const i=FEATURED.indexOf(g.id);return i<0?99:i};
 const order=[...GAMES].sort((a,b)=>(b.id===LEAD)-(a.id===LEAD)||(plays[b.id]||0)-(plays[a.id]||0)||rank(a)-rank(b)).slice(0,HERO_COUNT);
